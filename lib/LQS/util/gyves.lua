@@ -120,7 +120,12 @@ LQS.util.gyves = function(config)
 
                         if config.auras and config.auras[i] then
                             if not player:hasStatusEffect(config.auras[i]) then
-                                player:addStatusEffect(config.auras[i], 1, 0, 8)
+                                player:addStatusEffect(config.auras[i],
+                                    {
+                                        power    = 1,
+                                        duration = 8,
+                                        origin   = mob,
+                                    })
                             end
                         end
 

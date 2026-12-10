@@ -69,7 +69,12 @@ LQS.teleporter = function(config)
                 end
 
                 local power = effectInfo.power or 0
-                player:addStatusEffect(effectInfo.effect, power, 0, duration)
+                player:addStatusEffect(effectInfo.effect,
+                    {
+                        power    = power,
+                        duration = duration,
+                        origin   = player,
+                    })
             end
         end
     end
@@ -94,11 +99,14 @@ LQS.teleporter = function(config)
         player:timer(config.teleportDelay, function(playerArg)
             if destination.teleport then
                 if type(destination.teleport) == "number" then
-                    playerArg:addStatusEffectEx(
-                        xi.effect.TELEPORT, 0,
-                        destination.teleport, 0, 1, 0,
-                        destination.region or 0
-                    )
+                    playerArg:addStatusEffect(xi.effect.TELEPORT,
+                        {
+                            power    = destination.teleport,
+                            duration = 1,
+                            origin   = playerArg,
+                            icon     = 0,
+                            subPower = destination.region or 0,
+                        })
                 elseif type(destination.teleport) == "table" then
                     playerArg:setPos(unpack(destination.teleport))
                 end

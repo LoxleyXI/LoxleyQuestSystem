@@ -45,7 +45,12 @@ local function startBlast(mob, npc, config)
         local nearbyAll = npc:getPlayersInRange(safeRadius)
         for _, player in pairs(nearbyAll) do
             if not player:hasStatusEffect(xi.effect.PHALANX) then
-                player:addStatusEffect(xi.effect.PHALANX, 50, 0, 10)
+                player:addStatusEffect(xi.effect.PHALANX,
+                    {
+                        power    = 50,
+                        duration = 10,
+                        origin   = npc,
+                    })
             end
         end
 

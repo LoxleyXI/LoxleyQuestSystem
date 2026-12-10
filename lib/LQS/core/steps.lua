@@ -294,7 +294,7 @@ local function rollOnce(mob, player, entity)
                 entity.points.missed ~= nil
             then
                 member:sys("Your missed item was stored at the relevant NPC.")
-                member:incrementCharVar(fmt(entity.points.missed, entity.points.item))
+                member:incrementCharVar(fmt(entity.points.missed, entity.points.item), 1)
             end
         end)
     end

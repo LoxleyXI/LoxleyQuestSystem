@@ -267,6 +267,12 @@ function Entity:addStatusEffect(effect, power, tick, duration, ...)
         effect = effect.effect
     end
 
+    -- LSB's form: addStatusEffect(effect, { power, duration, tick, origin, flag, ... })
+    if type(power) == "table" then
+        duration = power.duration
+        power    = power.power
+    end
+
     self.effects[effect] = { power = power or 0, duration = duration }
     S.record("effect", { entity = self.name, effect = effect, power = power })
     return true

@@ -78,30 +78,19 @@ function P.setEncounter(entity, params)
         flags = xi.effectFlag.ON_ZONE
     end
 
-    entity:addStatusEffectEx(
-        xi.effect.LEVEL_RESTRICTION,
-        xi.effect.LEVEL_RESTRICTION,
-        params.levelCap,
-        0,
-        0,
-        0,
-        0,
-        0,
-        flags + xi.effectFlag.CONFRONTATION
-    )
+    entity:addStatusEffect(xi.effect.LEVEL_RESTRICTION,
+        {
+            power  = params.levelCap,
+            origin = entity,
+            flag   = flags + xi.effectFlag.CONFRONTATION,
+        })
 
     if params.subjob ~= nil and params.subjob == false then
-        entity:addStatusEffectEx(
-            xi.effect.SJ_RESTRICTION,
-            xi.effect.SJ_RESTRICTION,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            flags
-        )
+        entity:addStatusEffect(xi.effect.SJ_RESTRICTION,
+            {
+                origin = entity,
+                flag   = flags,
+            })
     end
 end
 
@@ -240,7 +229,15 @@ function P.spawnMob(player, npc, entities, mobName, params)
 
             if mobInfo.effects ~= nil then
                 for effectID, effectTable in pairs(mobInfo.effects) do
-                    mob:addStatusEffect(effectID, unpack(effectTable))
+                    local power, tick, duration = unpack(effectTable)
+
+                    mob:addStatusEffect(effectID,
+                        {
+                            power    = power,
+                            duration = duration,
+                            origin   = mob,
+                            tick     = tick,
+                        })
                 end
             end
 

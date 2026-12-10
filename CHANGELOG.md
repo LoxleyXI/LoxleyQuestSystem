@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.4
+
+- Status effects use LSB's `addStatusEffect(effect, { power, duration, tick, origin, flag, ... })`
+  everywhere (encounters, event rows, the teleporter, the mob utilities); `addStatusEffectEx` is
+  no longer called. Each effect names its origin: the player, or the mob or NPC that applies it.
+- `info.sharedVar = true` lets quests share one var on purpose (one quest per nation, say); the
+  validator no longer refuses the second.
+- A missed `points` item is stored again: `incrementCharVar` is passed its amount.
+- Container names are keyed by container number, so LQS loads on LSB with the renamed `xi.inv`
+  keys (`MOG_SAFE`, `TEMP_ITEMS`).
+- Tests: the harness takes the table form of `addStatusEffect`.
+
 ## 3.0.3
 
 - `!quest` shows the hint for the step the player is on (`hint[var + 1]`); it was off by two.

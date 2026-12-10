@@ -108,7 +108,12 @@ LQS.util.doomRoulette = function(config)
             local victim = LQS.util.randomEngaged(mob)
             if victim == nil then return end
 
-            victim:addStatusEffect(xi.effect.DOOM, 1, 0, config.doomDuration or 30)
+            victim:addStatusEffect(xi.effect.DOOM,
+                {
+                    power    = 1,
+                    duration = config.doomDuration or 30,
+                    origin   = mob,
+                })
             mob:setLocalVar("[DOOM]nextAt", now + (config.cooldown or 45))
 
             if config.telegraph then

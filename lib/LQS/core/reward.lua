@@ -13,26 +13,27 @@ local P = LQS._
 -----------------------------------
 -- Container / slot names
 -----------------------------------
+-- By container number (the client's, the same in every LSB; newer LSB renamed the xi.inv keys)
 P.bagNames =
 {
-    [xi.inv.INVENTORY]  = "Inventory",
-    [xi.inv.MOGSAFE]    = "Mog Safe",
-    [xi.inv.STORAGE]    = "Storage",
-    [xi.inv.TEMPITEMS]  = "Temp. Items",
-    [xi.inv.MOGLOCKER]  = "Mog Locker",
-    [xi.inv.MOGSATCHEL] = "Mog Satchel",
-    [xi.inv.MOGSACK]    = "Mog Sack",
-    [xi.inv.MOGCASE]    = "Mog Case",
-    [xi.inv.WARDROBE]   = "Mog Wardrobe 1",
-    [xi.inv.MOGSAFE2]   = "Mog Safe 2",
-    [xi.inv.WARDROBE2]  = "Mog Wardrobe 2",
-    [xi.inv.WARDROBE3]  = "Mog Wardrobe 3",
-    [xi.inv.WARDROBE4]  = "Mog Wardrobe 4",
-    [xi.inv.WARDROBE5]  = "Mog Wardrobe 5",
-    [xi.inv.WARDROBE6]  = "Mog Wardrobe 6",
-    [xi.inv.WARDROBE7]  = "Mog Wardrobe 7",
-    [xi.inv.WARDROBE8]  = "Mog Wardrobe 8",
-    [xi.inv.RECYCLEBIN] = "Recycle Bin",
+    [0]  = "Inventory",
+    [1]  = "Mog Safe",
+    [2]  = "Storage",
+    [3]  = "Temp. Items",
+    [4]  = "Mog Locker",
+    [5]  = "Mog Satchel",
+    [6]  = "Mog Sack",
+    [7]  = "Mog Case",
+    [8]  = "Mog Wardrobe 1",
+    [9]  = "Mog Safe 2",
+    [10] = "Mog Wardrobe 2",
+    [11] = "Mog Wardrobe 3",
+    [12] = "Mog Wardrobe 4",
+    [13] = "Mog Wardrobe 5",
+    [14] = "Mog Wardrobe 6",
+    [15] = "Mog Wardrobe 7",
+    [16] = "Mog Wardrobe 8",
+    [17] = "Recycle Bin",
 }
 
 -----------------------------------

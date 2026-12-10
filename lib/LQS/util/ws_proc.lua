@@ -71,7 +71,11 @@ LQS.util.wsProc = function(config)
                     target:setLocalVar("[WSP]NEXT", now + rotateCooldown)
 
                     target:weaknessTrigger(2)
-                    target:addStatusEffectEx(xi.effect.TERROR, xi.effect.TERROR, 0, 0, terrorDuration)
+                    target:addStatusEffect(xi.effect.TERROR,
+                        {
+                            duration = terrorDuration,
+                            origin   = user,
+                        })
 
                     target:addMod(xi.mod.UDMGPHYS,   dmgBonus)
                     target:addMod(xi.mod.UDMGRANGE,  dmgBonus)

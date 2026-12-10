@@ -167,7 +167,11 @@ P.processTable = function(player, npc, prefix, row, delay)
     elseif row.addEffect ~= nil then
         if type(row.addEffect) == "number" then
             -- Simple effect with defaults
-            player:addStatusEffect(row.addEffect, 0, 0, 3600)
+            player:addStatusEffect(row.addEffect,
+                {
+                    duration = 3600,
+                    origin   = player,
+                })
         elseif type(row.addEffect) == "table" then
             local effect   = row.addEffect.effect
             local power    = row.addEffect.power or 0
@@ -183,11 +187,17 @@ P.processTable = function(player, npc, prefix, row, delay)
                 player:delStatusEffectsByFlag(xi.effectFlag.INFLUENCE, true)
             end
 
-            if flags ~= 0 then
-                player:addStatusEffectEx(effect, effect, power, tick, duration, subId, subPower, tier, flags)
-            else
-                player:addStatusEffect(effect, power, tick, duration, subId, subPower, tier)
-            end
+            player:addStatusEffect(effect,
+                {
+                    power    = power,
+                    duration = duration,
+                    origin   = player,
+                    tick     = tick,
+                    subType  = subId,
+                    subPower = subPower,
+                    tier     = tier,
+                    flag     = flags,
+                })
         end
 
     elseif row.charvar ~= nil then
@@ -366,7 +376,14 @@ P.processTable = function(player, npc, prefix, row, delay)
             local subPower   = row.region or 0
 
             player:timer(teleportDelay, function(playerArg)
-                playerArg:addStatusEffectEx(xi.effect.TELEPORT, 0, teleportId, 0, 1, 0, subPower)
+                playerArg:addStatusEffect(xi.effect.TELEPORT,
+                    {
+                        power    = teleportId,
+                        duration = 1,
+                        origin   = playerArg,
+                        icon     = 0,
+                        subPower = subPower,
+                    })
             end)
 
         elseif type(row.teleport) == "table" then

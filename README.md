@@ -310,7 +310,7 @@ An entity with its own `onTrigger(ctx)` skips the steps entirely, which is how a
 [LQS] Here Be Dragons: steps[1]["Khartes"].check.lvl: unknown check
 ```
 
-It checks builder options, check keys, event rows, entity names used in steps and events, mobs without a `base`, and quest vars used twice. Names over 15 characters are a warning (the client shows 15). Set `LQS.settings.VALIDATE = "warn"` to load quests with faults anyway.
+It checks builder options, check keys, event rows, entity names used in steps and events, mobs without a `base`, and quest vars used twice (set `sharedVar = true` in `info` when quests share a var on purpose, such as one quest per nation where a player only ever takes one). Names over 15 characters are a warning (the client shows 15). Set `LQS.settings.VALIDATE = "warn"` to load quests with faults anyway.
 
 ## Mob utilities
 Add behaviour to a quest mob with `util = { ... }`: `LQS.util.ignorePet`, `LQS.util.reqPenalty`, tethers, fixates, doom roulettes, rage timers and more (`lib/LQS/util/`). Each is a table of mob callbacks LQS composes for you.

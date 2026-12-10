@@ -161,7 +161,11 @@ function P.validateQuest(tbl)
 
     if type(info.var) ~= "string" or info.var == "" then
         err("info.var", "missing")
-    elseif P.loadedVars[info.var] ~= nil and P.loadedVars[info.var] ~= info.name then
+    elseif
+        not info.sharedVar and
+        P.loadedVars[info.var] ~= nil and
+        P.loadedVars[info.var] ~= info.name
+    then
         err("info.var", string.format("%s is already used by %s", info.var, P.loadedVars[info.var]))
     end
 

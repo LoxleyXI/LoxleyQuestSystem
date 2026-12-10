@@ -69,10 +69,20 @@ LQS.util.tether = function(config)
 
                 local effect = config.effect or xi.effect.SHOCK
                 if not p1:hasStatusEffect(effect) then
-                    p1:addStatusEffect(effect, 1, 0, config.maxDuration or 30)
+                    p1:addStatusEffect(effect,
+                        {
+                            power    = 1,
+                            duration = config.maxDuration or 30,
+                            origin   = mob,
+                        })
                 end
                 if not p2:hasStatusEffect(effect) then
-                    p2:addStatusEffect(effect, 1, 0, config.maxDuration or 30)
+                    p2:addStatusEffect(effect,
+                        {
+                            power    = 1,
+                            duration = config.maxDuration or 30,
+                            origin   = mob,
+                        })
                 end
 
                 if config.telegraph then
