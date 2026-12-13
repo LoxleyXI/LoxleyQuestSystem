@@ -26,9 +26,12 @@ LQS._ = LQS._ or {}
 local P = LQS._
 
 -- Presenters: other ways to show a dialog's event, such as a client that plays cutscenes. Each is
--- function(player, npc, obj, event) and returns true when it showed the event (obj.scene names the
--- scene); the first that does wins and the lines aren't printed for that player. Checks, steps,
--- rewards and messages go on exactly as always, so a player who skips or drops loses nothing.
+-- function(player, npc, obj, event) and returns false (not shown), true (shown: the step follows on
+-- the lines' own timing) or { done = function() -> bool, timeout = ms } (shown, and the step, reward,
+-- message and any encounter wait until done() or the timeout: until the player's scene has ended).
+-- obj.scene names the scene; the first presenter that shows it wins and the lines aren't printed for
+-- that player. Checks, steps, rewards and messages go on exactly as always, so a player who skips or
+-- drops loses nothing.
 LQS.presenters = LQS.presenters or {}
 
 P.present = function(player, npc, obj, event)
@@ -38,11 +41,20 @@ P.present = function(player, npc, obj, event)
         if not ok then
             print(string.format("[LQS] presenter failed: %s", tostring(shown)))
         elseif shown then
-            return true
+            return shown
         end
     end
 
     return false
+end
+
+-- Runs fn after the event: on the lines' timing, or once a presenter's scene is done.
+P.afterShown = function(player, shown, event, fn)
+    if type(shown) == "table" and type(shown.done) == "function" then
+        P.whenDone(player, shown.done, shown.timeout or 300000, fn)
+    else
+        player:timer(LQS.eventDelay(event), fn)
+    end
 end
 
 LQS.dialog = function(obj)
@@ -68,12 +80,17 @@ LQS.dialog = function(obj)
             end
 
             local event = P.eventOf(ctx, obj.event)
+            local shown = false
 
             -- No event (a dialog that only spawns): nothing to say
             if event == nil then
                 event = {}
-            elseif obj.scene ~= nil and P.present(player, npc, obj, event) then
-                -- Shown another way (LQS.presenters)
+            elseif obj.scene ~= nil then
+                shown = P.present(player, npc, obj, event) -- shown another way (LQS.presenters)
+            end
+
+            if shown or #event == 0 then
+                -- Nothing to print
             elseif not P.eventSpawn(obj, player, npc, event) then
                 -- An object (sign, marker) speaks without a name
                 local speaker = npc
@@ -87,7 +104,7 @@ LQS.dialog = function(obj)
 
             -- spawn = { mobs }: an encounter once the event has played
             if type(obj.spawn) == "table" then
-                player:timer(LQS.eventDelay(event), function()
+                P.afterShown(player, shown, event, function()
                     P.delaySpawn(player, npc, 0, obj.spawn, ctx.entities, obj.hideSpawner ~= false, {
                         levelCap     = obj.levelCap,
                         raiseAllowed = obj.raiseAllowed,
@@ -105,7 +122,7 @@ LQS.dialog = function(obj)
                 return
             end
 
-            ctx:lockedAfter(LQS.eventDelay(event), function()
+            local afterEvent = function()
                 if obj.reward ~= nil and not ctx:reward(obj.reward) then
                     return
                 end
@@ -116,7 +133,13 @@ LQS.dialog = function(obj)
                 if obj.after ~= nil then
                     obj.after(ctx)
                 end
-            end)
+            end
+
+            if type(shown) == "table" and type(shown.done) == "function" then
+                ctx:lockedUntil(shown.done, shown.timeout or 300000, afterEvent)
+            else
+                ctx:lockedAfter(LQS.eventDelay(event), afterEvent)
+            end
         end,
     })
 end

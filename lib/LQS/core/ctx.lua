@@ -138,6 +138,47 @@ function Ctx:lockedAfter(delay, fn)
     return true
 end
 
+-- Take the lock now, run fn once done() is true (asked every half second) or timeout ms have passed,
+-- release when it's done. For a step that waits on something the player watches, such as a scene a
+-- presenter showed (LQS.presenters). Returns false if already locked.
+function Ctx:lockedUntil(done, timeout, fn)
+    if not self:lock() then
+        return false
+    end
+
+    local ctx = self
+
+    P.whenDone(self.player, done, timeout, function()
+        local ok, result = pcall(fn, ctx)
+        ctx:unlock()
+
+        if not ok then
+            print(fmt("[LQS] {}: {}", ctx.quest and ctx.quest.name or "?", result))
+        end
+    end)
+
+    return true
+end
+
+-- Calls fn once done() is true, asking every half second, or after timeout ms at the latest.
+P.whenDone = function(player, done, timeout, fn)
+    local waited = 0
+
+    local function ask()
+        local ok, finished = pcall(done)
+
+        if (ok and finished) or waited >= timeout then
+            fn()
+            return
+        end
+
+        waited = waited + 500
+        player:timer(500, ask)
+    end
+
+    player:timer(500, ask)
+end
+
 -- Give a reward spec, all or nothing; true only if all of it was given.
 -- Takes the lock unless this ctx already holds it (as builders do).
 function Ctx:reward(spec)

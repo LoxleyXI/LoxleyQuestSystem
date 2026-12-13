@@ -586,6 +586,44 @@ test("dialog: a presenter that shows the scene replaces the lines, and the step 
     T.eq(p:getCharVar("[LQS]UNIT"), 1, "quest var")
 end))
 
+test("dialog: a presenter's wait holds the step until the scene is done", wrap(function()
+    T.quest({
+        entities = { [zoneName] = { T.npc("Giver") } },
+        steps = { { Giver = LQS.dialog({ scene = "giver_intro", reward = 4198, event = { "Plain lines." } }) } },
+    })
+
+    local ended = false
+    LQS.presenters = { function() return { done = function() return ended end, timeout = 60000 } end }
+
+    local p = T.player()
+    T.trigger(p, "Giver")
+    S.clock.advance(20000) -- far past the lines' own timing
+    T.eq(p:getCharVar("[LQS]UNIT"), 0, "no step while the scene plays")
+    T.eq(p:getItemCount(4198), 0, "no reward while the scene plays")
+
+    T.trigger(p, "Giver") -- talking again mid-scene does nothing twice
+    ended = true
+    S.clock.advance(1000)
+    LQS.presenters = {}
+    T.eq(p:getCharVar("[LQS]UNIT"), 1, "step once the scene ended")
+    T.eq(p:getItemCount(4198), 1, "reward once")
+end))
+
+test("dialog: a presenter's wait gives up at its timeout", wrap(function()
+    T.quest({
+        entities = { [zoneName] = { T.npc("Giver") } },
+        steps = { { Giver = LQS.dialog({ scene = "giver_intro", event = { "Plain lines." } }) } },
+    })
+
+    LQS.presenters = { function() return { done = function() return false end, timeout = 5000 } end }
+
+    local p = T.player()
+    T.trigger(p, "Giver")
+    S.clock.advance(7000)
+    LQS.presenters = {}
+    T.eq(p:getCharVar("[LQS]UNIT"), 1, "step after the timeout")
+end))
+
 test("dialog: with no presenter taking it, the lines play as always", wrap(function()
     T.quest({
         entities = { [zoneName] = { T.npc("Giver") } },
