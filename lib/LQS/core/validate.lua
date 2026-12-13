@@ -35,7 +35,7 @@ local ENTITY_KEYS = set({
     "onMobInitialize", "onAdditionalEffect", "onMobSpellChoose", "onSpellPrecast", "job", "animationsub",
 })
 
-local COMMON = { "check", "event", "reward", "step", "accept", "complete", "mission", "music", "as", "object", "after", "obj" }
+local COMMON = { "check", "event", "reward", "step", "accept", "complete", "mission", "music", "as", "object", "after", "obj", "scene" }
 
 local BUILDER_KEYS =
 {

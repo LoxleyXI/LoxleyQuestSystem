@@ -16,6 +16,7 @@
 --     as       = "Other NPC",      -- swap this NPC for another during the event
 --     spawn    = { "Mob" },        -- start an encounter after the event (levelCap, partySize...)
 --     object   = true,             -- no NPC name (signs, markers)
+--     scene    = "name",           -- a presenter may show the event as this scene instead
 --     after    = function(ctx) end,
 -- })
 -----------------------------------
@@ -23,6 +24,26 @@ LQS   = LQS or {}
 LQS._ = LQS._ or {}
 
 local P = LQS._
+
+-- Presenters: other ways to show a dialog's event, such as a client that plays cutscenes. Each is
+-- function(player, npc, obj, event) and returns true when it showed the event (obj.scene names the
+-- scene); the first that does wins and the lines aren't printed for that player. Checks, steps,
+-- rewards and messages go on exactly as always, so a player who skips or drops loses nothing.
+LQS.presenters = LQS.presenters or {}
+
+P.present = function(player, npc, obj, event)
+    for _, present in ipairs(LQS.presenters) do
+        local ok, shown = pcall(present, player, npc, obj, event)
+
+        if not ok then
+            print(string.format("[LQS] presenter failed: %s", tostring(shown)))
+        elseif shown then
+            return true
+        end
+    end
+
+    return false
+end
 
 LQS.dialog = function(obj)
     local check = P.compileCheck(obj.check)
@@ -51,6 +72,8 @@ LQS.dialog = function(obj)
             -- No event (a dialog that only spawns): nothing to say
             if event == nil then
                 event = {}
+            elseif obj.scene ~= nil and P.present(player, npc, obj, event) then
+                -- Shown another way (LQS.presenters)
             elseif not P.eventSpawn(obj, player, npc, event) then
                 -- An object (sign, marker) speaks without a name
                 local speaker = npc

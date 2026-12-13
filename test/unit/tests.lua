@@ -562,6 +562,51 @@ test("dialog keys: event = \"START\" plays the entity's dialog.START", wrap(func
     T.eq(p:getCharVar("[LQS]UNIT"), 1, "quest var")
 end))
 
+test("dialog: a presenter that shows the scene replaces the lines, and the step still moves on", wrap(function()
+    T.quest({
+        entities = { [zoneName] = { T.npc("Giver") } },
+        steps = { { Giver = LQS.dialog({ scene = "giver_intro", reward = 4198, event = { "Plain lines." } }) } },
+    })
+
+    local shown = {}
+    LQS.presenters = { function(player, npc, obj) table.insert(shown, obj.scene) return true end }
+
+    local p = T.player()
+    T.trigger(p, "Giver")
+    T.run()
+    LQS.presenters = {}
+
+    local said = false
+    for _, e in ipairs(S.log) do
+        if e.kind == "text" and e.text:find("Plain lines.", 1, true) then said = true end
+    end
+    T.eq(shown[1], "giver_intro", "the presenter got the scene")
+    T.ok(not said, "no lines when a presenter showed it")
+    T.eq(p:getItemCount(4198), 1, "reward")
+    T.eq(p:getCharVar("[LQS]UNIT"), 1, "quest var")
+end))
+
+test("dialog: with no presenter taking it, the lines play as always", wrap(function()
+    T.quest({
+        entities = { [zoneName] = { T.npc("Giver") } },
+        steps = { { Giver = LQS.dialog({ scene = "giver_intro", event = { "Plain lines." } }) } },
+    })
+
+    LQS.presenters = { function() return false end, function() error("broken presenter") end }
+
+    local p = T.player()
+    T.trigger(p, "Giver")
+    T.run()
+    LQS.presenters = {}
+
+    local said = false
+    for _, e in ipairs(S.log) do
+        if e.kind == "text" and e.text:find("Plain lines.", 1, true) then said = true end
+    end
+    T.ok(said, "the lines played")
+    T.eq(p:getCharVar("[LQS]UNIT"), 1, "quest var")
+end), { allowErrors = true })
+
 test("menu: an option with step = false only talks", wrap(function()
     T.quest({
         entities = { [zoneName] = { T.npc("Asker") } },
