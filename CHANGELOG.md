@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.5
+
+- Presenters: other ways to show a dialog's event, such as a client that plays the step as a cutscene
+  (`LQS.presenters`, a step's `scene` option). Checks, steps and rewards are unchanged, and the lines
+  show as always when no presenter takes them.
+- A presenter can hold its step until it is done (or a timeout), so the quest message and reward come
+  after it rather than during.
+- `tools/export_events.lua` writes quests' entities and events as JSON for other tools (scene drafts,
+  docs), loading each quest in the test harness with no server, and notes whether LQS accepted it.
+- Test harness: `getBehavior` and `setBehavior` keep a number, so quests that combine behaviour flags
+  (`bit.bor(mob:getBehavior(), ...)`) run.
+
 ## 3.0.4
 
 - Status effects use LSB's `addStatusEffect(effect, { power, duration, tick, origin, flag, ... })`
