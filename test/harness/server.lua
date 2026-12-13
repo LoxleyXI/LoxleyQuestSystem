@@ -260,6 +260,9 @@ function Entity:getStatus()           return self.status end
 function Entity:setStatus(status)     self.status = status end
 function Entity:getAnimation()        return self.animation end
 function Entity:setAnimation(anim)    self.animation = anim end
+-- Behaviour flags (xi.behavior): a number, so quests can combine them (bit.bor(getBehavior(), ...))
+function Entity:getBehavior()         return self.behavior or 0 end
+function Entity:setBehavior(flags)    self.behavior = flags end
 
 -- Status effects
 function Entity:addStatusEffect(effect, power, tick, duration, ...)
