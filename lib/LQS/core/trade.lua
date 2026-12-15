@@ -14,6 +14,7 @@
 --     increment = n,                -- advance n steps (default 1)
 --     keep      = true,             -- release the items instead of taking them
 --     complete  = "Quest Name",     -- or accept = / mission = : the message
+--     scene     = "name",           -- a presenter may show the accepted event as this scene (LQS.presenters)
 --     spawn     = { "Mob", ... },   -- spawn an encounter instead of rewarding
 --     as        = "Other NPC",      -- swap this NPC for another during the event
 --     tally     = "[VAR]",          -- add the number of items traded to a var
@@ -115,13 +116,23 @@ local function startEncounter(ctx, case)
     return started
 end
 
--- Show an event as this NPC, or as the `as` NPC
-local function show(ctx, case, event)
+-- Show an event as this NPC, or as the `as` NPC. With case.scene (a trade case's accepted event), a
+-- presenter may show it instead, as LQS.dialog's scene does: returns what the presenter gave (true, or
+-- { done, timeout } to wait on), else nil.
+local function show(ctx, case, event, scene)
     event = P.eventOf(ctx, event)
 
     -- No event (a trade that only spawns, say): nothing to show
     if event == nil then
         return
+    end
+
+    if scene and case.scene ~= nil and type(event) == "table" then
+        local shown = P.present(ctx.player, ctx.npc, case, event)
+
+        if shown then
+            return shown
+        end
     end
 
     if not P.eventSpawn(case, ctx.player, ctx.npc, event) then
@@ -147,9 +158,9 @@ local function takeCase(ctx, obj, case)
     local accepted = P.eventOf(ctx, case.accepted)
     local delay    = accepted ~= nil and LQS.eventDelay(accepted) or 0
 
-    show(ctx, case, case.accepted)
+    local shown = show(ctx, case, case.accepted, true)
 
-    ctx:lockedAfter(delay, function()
+    local result = function()
         if case.spawn ~= nil then
             if startEncounter(ctx, case) then
                 P.performTrade(ctx, case)
@@ -159,7 +170,14 @@ local function takeCase(ctx, obj, case)
         else
             P.performTrade(ctx, case)
         end
-    end)
+    end
+
+    -- A scene that reports its end holds the reward and message until then, as LQS.dialog's does
+    if type(shown) == "table" and type(shown.done) == "function" then
+        ctx:lockedUntil(shown.done, shown.timeout or 300000, result)
+    else
+        ctx:lockedAfter(delay, result)
+    end
 end
 
 -- Item exchange: each traded item rolls a reward from its own table
