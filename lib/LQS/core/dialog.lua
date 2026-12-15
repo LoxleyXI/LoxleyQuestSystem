@@ -82,14 +82,15 @@ LQS.dialog = function(obj)
             local event = P.eventOf(ctx, obj.event)
             local shown = false
 
-            -- No event (a dialog that only spawns): nothing to say
+            -- No event (a dialog that only spawns): nothing to say. A scene stands in for lines only
+            -- (LQS.event and eventDelay also take a function, which no presenter can show).
             if event == nil then
                 event = {}
-            elseif obj.scene ~= nil then
+            elseif obj.scene ~= nil and type(event) == "table" then
                 shown = P.present(player, npc, obj, event) -- shown another way (LQS.presenters)
             end
 
-            if shown or #event == 0 then
+            if shown or (type(event) == "table" and #event == 0) then
                 -- Nothing to print
             elseif not P.eventSpawn(obj, player, npc, event) then
                 -- An object (sign, marker) speaks without a name
